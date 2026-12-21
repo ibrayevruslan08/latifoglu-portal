@@ -522,7 +522,7 @@ function offerView(){
       <section class="card"><h3>Оформление</h3>
         <div class="brandpick">
           <label class="bp ${o.brand === 'ig' ? 'on' : ''}"><input type="radio" name="brand" value="ig" ${o.brand === 'ig' ? 'checked' : ''}><div class="bp-ph ig"><img src="img/lat-logo-w.png" alt=""></div><b>С логотипом Latifoğlu</b><span>Логотип и контакты отдела продаж застройщика + ваши контакты</span></label>
-          <label class="bp ${o.brand === 'agent' ? 'on' : ''}"><input type="radio" name="brand" value="agent" ${o.brand === 'agent' ? 'checked' : ''}><div class="bp-ph ag">${ME.logo ? `<img src="${ME.logo}" alt="">` : `<b>${esc(ME.agency || 'Ваше агентство')}</b>`}</div><b>Без логотипа застройщика</b><span>Под брендом вашего агентства, без контактов Island Green</span></label>
+          <label class="bp ${o.brand === 'agent' ? 'on' : ''}"><input type="radio" name="brand" value="agent" ${o.brand === 'agent' ? 'checked' : ''}><div class="bp-ph ag">${ME.logo ? `<img src="${ME.logo}" alt="">` : `<b>${esc(ME.agency || 'Ваше агентство')}</b>`}</div><b>Без логотипа застройщика</b><span>Под брендом вашего агентства, без контактов Latifoğlu</span></label>
         </div>
         ${o.brand === 'agent' && !ME.logo ? `<p class="hint">Загрузите логотип агентства в <a href="#/me">профиле</a> — он появится на обложке. Без него на обложке будет название агентства.</p>` : ''}
         <label class="fl"><span>Название КП (видите только вы)</span><input data-o="title" value="${esc(o.title)}" placeholder="Например: квартиры у Лонг Бич до £200 000"></label>
@@ -540,7 +540,7 @@ function offerView(){
       <button class="btn line wide" data-act="preview">${ic('eye')} Предпросмотр</button>
       <button class="btn wa wide" data-act="wa">${ic('wa')} Отправить в WhatsApp</button>
       <button class="btn ghost wide" data-act="savekp">Сохранить в «Мои КП»</button>
-      <p class="muted">PDF собирается прямо в браузере: ${o.brand === 'ig' ? 'с логотипом Latifoğlu' : 'под брендом ' + esc(ME.agency || 'агентства')}.</p>
+      <p class="muted">${o.brand === 'ig' ? 'PDF собирается прямо в браузере: с логотипом Latifoğlu.' : `<span>PDF собирается прямо в браузере, под брендом агентства</span>${ME.agency ? ` <span data-notr>«${esc(ME.agency)}»</span>` : ''}.`}</p>
     </section></aside>
   </div>`;
 }
@@ -715,7 +715,7 @@ async function adminAct(a, t){
   if (a === 'aout') {ADM = {...ADM, key:'', data:null}; sessionStorage.removeItem('lat-admin'); render(); return}
   if (a === 'acsv') {try {await navigator.clipboard.writeText(agentsCsv()); toast('Таблица скопирована — вставьте в Excel или Google Таблицу')} catch (e) {toast('Не удалось скопировать')} return}
   const ag = ((ADM.data && ADM.data.agents) || []).find(x => x.id === t.dataset.id);
-  if (a === 'areset' && ag) {showDlg(`<form class="wad" id="resetf" data-id="${esc(ag.id)}"><h3>Новый пароль</h3><p>Для ${esc(ag.fn + ' ' + ag.ln)}, ${esc(ag.phone)}. Сообщите агенту новый пароль — он сможет поменять данные в профиле.</p><label class="fl"><span>Новый пароль (минимум 6 символов)</span><input name="np" minlength="6" required value="${Math.random().toString(36).slice(2, 10)}"></label><div class="err" id="reseterr"></div><div class="wad-a"><button class="btn gold">Сохранить пароль</button></div></form>`); return}
+  if (a === 'areset' && ag) {showDlg(`<form class="wad" id="resetf" data-id="${esc(ag.id)}"><h3>Новый пароль</h3><p><span>Агент:</span> <span data-notr>${esc(ag.fn + ' ' + ag.ln)}, ${esc(ag.phone)}</span>. <span>Сообщите агенту новый пароль — он сможет поменять данные в профиле.</span></p><label class="fl"><span>Новый пароль (минимум 6 символов)</span><input name="np" minlength="6" required value="${Math.random().toString(36).slice(2, 10)}"></label><div class="err" id="reseterr"></div><div class="wad-a"><button class="btn gold">Сохранить пароль</button></div></form>`); return}
   if (a === 'ablock' && ag) {const r = await api('block', {admin:ADM.key, id:ag.id, blocked:t.dataset.b === '1'}); toast(r && r.ok ? (t.dataset.b === '1' ? 'Агент заблокирован' : 'Агент разблокирован') : errText(r)); adminLoad(); return}
   if (a === 'adel' && ag) {if (!t.classList.contains('sure')) {t.classList.add('sure'); toast('Нажмите ещё раз, чтобы удалить агента ' + ag.fn); setTimeout(() => t.classList.remove('sure'), 3000); return} const r = await api('deleteAgent', {admin:ADM.key, id:ag.id}); toast(r && r.ok ? 'Агент удалён' : errText(r)); adminLoad(); return}
 }

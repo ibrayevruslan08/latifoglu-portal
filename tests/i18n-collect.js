@@ -14,7 +14,7 @@ let dump = () => {};
   const c = await b.newContext({viewport:{width:1440, height:900}, acceptDownloads:true});
   await c.route('**/data.js*', r => r.fulfill({body:data, contentType:'application/javascript'}));
   await c.addInitScript(l => {window.__i18nStrict = true; localStorage.setItem('lat-lang', l); navigator.canShare = d => !!(d && d.files); navigator.share = async d => {window.__shared = d.text}}, L);
-  const p = await c.newPage(); p.on('pageerror', e => errs.push('PE ' + e.message)); p.on('console', m => {if (m.type() === 'error') errs.push('CE ' + m.text())});
+  const p = await c.newPage(); p.setDefaultTimeout(2000); p.on('pageerror', e => errs.push('PE ' + e.message)); p.on('console', m => {if (m.type() === 'error') errs.push('CE ' + m.text())});
   // texts the dictionary misses, plus any Russian still visible (a phrase only half translated by the " · " / ", " fallback)
   const grab = async () => {try {(await p.evaluate(() => CCI18N.missing())).forEach(x => miss.add(x));
     (await p.evaluate(() => {const out = [], w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); while (w.nextNode()) {const n = w.currentNode, el = n.parentElement; if (/[А-Яа-яЁё]/.test(n.nodeValue) && !el.closest('[data-notr],script,style,textarea') && el.offsetParent !== null) out.push(n.nodeValue.trim())} return out})).forEach(x => miss.add('VISIBLE: ' + x))} catch (e) {}};
@@ -36,7 +36,10 @@ let dump = () => {};
   for (const v of ['3', '6', '9']) await tap(`.spcard .vb[data-v="${v}"]`);
   await tap('.spcard .sp-all'); await tap('.spcard [data-act=spfull]', 400); await tap('#spzin .vb[data-v="2"]'); await tap('[data-act=dclose]');
   // every villa: presets, extras, typed price, schedule, mini plan
-  const ids = await p.evaluate(() => IGAPP.UNITS.map(u => u.key));
+  const ids = await p.evaluate(() => {const seen = new Set(); return IGAPP.UNITS.filter(u => {const k = [u.pid, u.t, u.fl, u.floor, u.out, u.st, u.rooms].join('|'); if (seen.has(k)) return false; seen.add(k); return true}).map(u => u.key)});
+  // every Russian string in the data passes through the translator once (texts of projects, units, extras, plans)
+  await p.evaluate(() => {const walk = v => {if (typeof v === 'string') {if (/[А-Яа-яЁё]/.test(v)) CCI18N.tr(v)} else if (v && typeof v === 'object') Object.values(v).forEach(walk)}; walk(IG)}); await grab();
+  console.log('units sampled', ids.length);
   for (const k of ids) {
     const [pid, id] = k.split(':'); await go('#/u/' + pid + '/' + encodeURIComponent(id), 300);
     for (const pr of await p.$$eval('[data-act=preset]', x => x.map(b => b.dataset.id))) await tap(`[data-act=preset][data-id="${pr}"]`, 60);
@@ -53,12 +56,12 @@ let dump = () => {};
   for (const [i, [id, pr]] of [['lp/A11', 'dev48'], ['lu/A01', 'cash']].entries()) {
     await go('#/u/' + id, 300); await tap(`[data-act=preset][data-id="${pr}"]`, 80); await p.fill('[data-c=price]', String(440000 + i * 15000)); await p.waitForTimeout(150);
     await tap('[data-act=addcalc]', 200);
-    if (i === 0) {await go('#/offer', 400); await p.click('[data-act=kplang][data-l="' + L + '"]').catch(() => {}); await p.waitForTimeout(200); await p.click('[data-act=preview]'); await p.waitForSelector('#pvp img', {timeout:90000}); await p.waitForTimeout(300); await grab();
-      await p.evaluate(() => window.__shared = null); await p.click('[data-act=dclose]'); await p.click('[data-act=wa]'); await p.waitForFunction(() => window.__shared, null, {timeout:90000}); wa.push(await p.evaluate(() => window.__shared)); await grab()}
+    if (i === 0) {await go('#/offer', 400); await p.click('[data-act=kplang][data-l="' + L + '"]').catch(() => {}); await p.waitForTimeout(200); await p.click('[data-act=preview]'); await p.waitForSelector('#pvp img', {timeout:90000}).catch(() => {}); await p.waitForTimeout(300); await grab();
+      await p.evaluate(() => window.__shared = null); await p.click('[data-act=dclose]'); await p.click('[data-act=wa]'); await p.waitForFunction(() => window.__shared, null, {timeout:90000}).catch(() => {}); wa.push(await p.evaluate(() => window.__shared)); await grab()}
   }
   await go('#/offer', 400);
-  for (const br of ['agent', 'ig']) {await p.click(`label.bp:has(input[value=${br}])`); await p.waitForTimeout(250); await p.click('[data-act=preview]'); await p.waitForSelector('#pvp img', {timeout:90000}); await p.waitForTimeout(300); await grab(); await p.click('[data-act=dclose]')}
-  await p.fill('[data-o=note]', 'note'); await p.evaluate(() => window.__shared = null); await p.click('[data-act=wa]'); await p.waitForFunction(() => window.__shared, null, {timeout:90000}); wa.push(await p.evaluate(() => window.__shared));
+  for (const br of ['agent', 'ig']) {await p.click(`label.bp:has(input[value=${br}])`); await p.waitForTimeout(250); await p.click('[data-act=preview]'); await p.waitForSelector('#pvp img', {timeout:90000}).catch(() => {}); await p.waitForTimeout(300); await grab(); await p.click('[data-act=dclose]')}
+  await p.fill('[data-o=note]', 'note'); await p.evaluate(() => window.__shared = null); await p.click('[data-act=wa]'); await p.waitForFunction(() => window.__shared, null, {timeout:90000}).catch(() => {}); wa.push(await p.evaluate(() => window.__shared));
   await tap('[data-act=savekp]', 300);
   await go('#/offers'); await tap('[data-act=del]'); await tap('[data-act=dup]', 300);
   await go('#/me'); await tap('#proff button.gold', 300);

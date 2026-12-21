@@ -105,7 +105,7 @@ async function pages(O, ME, X){
       const projs = [...new Set(items.map(i => X.PJ[X.UK[i.key].pid].name))];
       y += 110; text(ctx, 'Подборка из ' + items.length + ' ' + X.plural(items.length, 'объекта', 'объектов', 'объектов'), M, y, {f:SERIF, s:76, c:'#fff', max:W - 2 * M});
       text(ctx, projs.join(' · ') + ' · Северный Кипр', M, y + 64, {s:28, c:'rgba(255,255,255,.88)', max:W - 2 * M});
-      text(ctx, items.slice(0, 4).map(i => {const u = X.UK[i.key]; return X.typeOf(u).name.replace(/^(Виллы|Апартаменты|Особняки|Дома|Таунхаусы)\s+/, '') + ' ' + X.ulabel(u)}).join(', ') + (items.length > 4 ? '…' : ''), M, y + 108, {s:22, c:'rgba(255,255,255,.66)', max:W - 2 * M});
+      text(ctx, items.slice(0, 4).map(i => {const u = X.UK[i.key]; return LT(X.typeOf(u).name) + ' ' + X.ulabel(u)}).join(', ') + (items.length > 4 ? '…' : ''), M, y + 108, {s:22, c:'rgba(255,255,255,.66)', max:W - 2 * M, raw:true});
     }
     /* key figures */
     const s0 = X.schedule(items[0].price, items[0].plan);
