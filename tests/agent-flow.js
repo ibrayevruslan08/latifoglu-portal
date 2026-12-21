@@ -2,7 +2,7 @@ const {chromium} = require('playwright');
 const B = 'http://localhost:8765/';
 const data = require('fs').readFileSync(require('path').join(__dirname, '..', 'data.js'), 'utf8').replace(/api: *'[^']*'/, "api: ''"); // browser-only mode
 (async () => {
-  const b = await chromium.launch(); const ctx = await b.newContext({viewport:{width:1366, height:900}, acceptDownloads:true}); await ctx.route('**/data.js*', r => r.fulfill({body:data, contentType:'application/javascript'})); const pg = await ctx.newPage();
+  const b = await chromium.launch(); const ctx = await b.newContext({viewport:{width:1366, height:900}, locale:'ru-RU', acceptDownloads:true}); await ctx.route('**/data.js*', r => r.fulfill({body:data, contentType:'application/javascript'})); const pg = await ctx.newPage();
   const errs = []; pg.on('pageerror', e => errs.push('PE ' + e.message)); pg.on('console', m => {if (m.type() === 'error') errs.push('CE ' + m.text())});
   pg.on('requestfailed', r => errs.push('RF ' + r.url()));
   pg.on('response', r => {if (r.status() >= 400) errs.push('HTTP ' + r.status() + ' ' + r.url())});

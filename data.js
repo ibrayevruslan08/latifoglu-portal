@@ -2,7 +2,7 @@
 window.IG = {
   updated: '2026-12-20',
   /* Google Apps Script web-app URL (see backend/SETUP.md). Empty = accounts and offers are kept in this browser only. */
-  api: '',
+  api: 'https://script.google.com/macros/s/AKfycbz3xuDzs6IIRlgWKNrkPN11Qygt6rqvREmIPm9njFVyBX6ssTeS0hc2EBJr33vL0pLXVg/exec',
   company: {
     name: 'Latifoğlu Development',
     tag: 'Застройщик на Северном Кипре с 2004 года',
