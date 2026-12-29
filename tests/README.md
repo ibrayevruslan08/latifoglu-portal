@@ -15,4 +15,4 @@ node tests/google-flow.js              # вход через Google в брау�
 node tests/fx.test.js                  # валюты КП: пересчёт сумм, курс, текст WhatsApp (без браузера)
 ```
 
-Каждая строка выводит `OK` или `FAIL`. В `server-flow.js` пароль админа — значение по умолчанию из `backend/Code.gs`.
+Каждая строка выводит `OK` или `FAIL`. В `server-flow.js` логин и пароль админа — значения по умолчанию из `backend/Code.gs`.
